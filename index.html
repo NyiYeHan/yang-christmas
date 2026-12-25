@@ -531,9 +531,11 @@ $("lbX").onclick=()=>$("lb").classList.remove("on");$("lb").addEventListener("cl
 /* 6 + 7 date & place */
 const start=new Date(CONFIG.partyStart);
 const fmt=o=>{try{return new Intl.DateTimeFormat("en-GB",{timeZone:CONFIG.timeZone,...o}).format(start)}catch(e){return start.toLocaleString()}};
-const when=fmt({weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · "+fmt({hour:"numeric",minute:"2-digit",hour12:true}).toUpperCase();
+const fmtAt=(d,o)=>{try{return new Intl.DateTimeFormat("en-GB",{timeZone:CONFIG.timeZone,...o}).format(d)}catch(e){return d.toLocaleString()}};
+const isMidnight=fmtAt(start,{hour:"2-digit",minute:"2-digit",hourCycle:"h23"})==="00:00",dayRef=isMidnight?new Date(start-60000):start;
+const when=fmtAt(dayRef,{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · "+(isMidnight?"12:00 midnight":fmt({hour:"numeric",minute:"2-digit",hour12:true}).toUpperCase());
 $("pWhen").textContent=when;$("pPlace").textContent=CONFIG.place||"";$("pAddr").textContent=CONFIG.placeAddr||"";$("dWhen").textContent=when;$("mapBtn").href=/^https:\/\//.test(CONFIG.mapsUrl)?CONFIG.mapsUrl:"#";
-{const day=+fmt({day:"numeric"}),first=new Date(2026,11,1).getDay();let h="SMTWTFS".split("").map(d=>`<b>${d}</b>`).join("");for(let i=0;i<first;i++)h+="<span></span>";for(let d=1;d<=31;d++)h+=`<span class="${d===day?"hit":""}">${d}</span>`;$("calGrid").innerHTML=h}
+{const day=+fmtAt(dayRef,{day:"numeric"}),first=new Date(2026,11,1).getDay();let h="SMTWTFS".split("").map(d=>`<b>${d}</b>`).join("");for(let i=0;i<first;i++)h+="<span></span>";for(let d=1;d<=31;d++)h+=`<span class="${d===day?"hit":""}">${d}</span>`;$("calGrid").innerHTML=h}
 function tick(){const s=Math.max(0,Math.floor((start-Date.now())/1000));$("cdD").textContent=Math.floor(s/86400);$("cdH").textContent=Math.floor(s%86400/3600);$("cdM").textContent=Math.floor(s%3600/60);$("cdS").textContent=s%60}tick();setInterval(tick,1000);
 
 /* 8 song: YouTube player (CONFIG.youtube), plays from the start */

@@ -79,7 +79,7 @@
   ]
  ],
  "finalLine": "I don't need any gift from Santa this year — I already have you.",
- "partyStart": "2026-12-25T19:00:00+07:00",
+ "partyStart": "2026-12-26T00:00:00+07:00",
  "timeZone": "Asia/Bangkok",
  "mapsUrl": "https://www.google.com/maps?q=67+Bodegas+Wine+and+Restaurant,+48-49+%E0%B8%A1.8+Ratchaphruek+Rd,+Bang+Krang,+Mueang+Nonthaburi+District,+Nonthaburi+11000&ftid=0x30e29a9a50644e71:0x5fc1583b8024e212",
  "og": {
@@ -92,7 +92,7 @@
   "name": "yang-christmas",
   "branch": "main"
  },
- "version": "xmas-9",
+ "version": "xmas-10",
  "place": "67 Bodegas Wine and Restaurant",
  "placeAddr": "Ratchaphruek Rd, Bang Krang, Nonthaburi",
  "youtube": "MFtfIpt7DfY"
