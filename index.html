@@ -243,6 +243,11 @@ html.c3 .scr{padding-top:calc(var(--top) + 54px);gap:6px}html.c3 .cakewrap,html.
 #cover .eyebrow{font-size:10.5px}
 #openGift{margin-top:8px!important;min-height:52px!important}
 html.c2 #coverSub{display:none}
+#ytWrap{position:fixed;left:-9999px;bottom:0;width:200px;height:200px;opacity:.01;pointer-events:none;z-index:70}
+#ytWrap.show{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(320px,86vw);height:auto;opacity:1;pointer-events:auto;background:#fbf6ee;border-radius:18px;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.45)}
+#ytWrap.show iframe{width:100%!important;height:auto!important;aspect-ratio:16/9;border-radius:10px;display:block}
+#ytHelp{display:none;margin:8px 0 0;color:#2a1a14;font-weight:700;font-size:14px;text-align:center}
+#ytX{display:none;position:absolute;top:-14px;right:-14px}#ytWrap.show #ytX{display:grid}
 </style>
 </head>
 <body>
@@ -349,7 +354,7 @@ html.c2 #coverSub{display:none}
     <div class="tt"><div class="disc" id="disc"><i></i></div>
       <svg class="arm" id="arm" viewBox="0 0 16 200" aria-hidden="true" preserveAspectRatio="none"><circle cx="8" cy="14" r="8" fill="#e8c76b"/><rect x="6" y="14" width="4" height="170" fill="#e0cdb0"/><rect x="2" y="180" width="12" height="18" rx="3" fill="#c8163c"/></svg>
       <span style="position:absolute;left:14px;bottom:14px;width:18px;height:18px;border-radius:50%;border:3px solid #e8b85a"></span></div>
-    <div class="card sheet2" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><p class="eyebrow">Press play</p><h2 style="font-size:26px;margin:4px 0 0">Our song</h2><p style="margin:2px 0 0;color:var(--mute);font-size:13px">Jingle Bells · plays from the start</p></div>
+    <div class="card sheet2" style="display:flex;align-items:center;gap:12px"><div style="flex:1"><p class="eyebrow">Press play</p><h2 style="font-size:26px;margin:4px 0 0">Our song</h2><p style="margin:2px 0 0;color:var(--mute);font-size:13px">PUN · Day One</p></div>
       <button class="circ" id="playBtn" style="background:var(--red);color:#fff;width:56px;height:56px" aria-label="Play our song"><svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path id="playIco" d="M8 5v14l11-7z"/></svg></button></div>
   </section>
 
@@ -388,6 +393,7 @@ html.c2 #coverSub{display:none}
 </div>
 <div id="lb" role="dialog" aria-label="Photo"><img id="lbImg" alt=""><button class="x" id="lbX" aria-label="Close">✕</button></div>
 <div id="toast" role="status"></div>
+<div id="ytWrap" aria-label="Our song player"><div id="ytBox"></div><p id="ytHelp">Tap ▶ here to start our song</p><button class="x" id="ytX" aria-label="Hide player">✕</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/environments/RoomEnvironment.js"></script>
@@ -530,20 +536,18 @@ $("pWhen").textContent=when;$("pPlace").textContent=CONFIG.place||"";$("pAddr").
 {const day=+fmt({day:"numeric"}),first=new Date(2026,11,1).getDay();let h="SMTWTFS".split("").map(d=>`<b>${d}</b>`).join("");for(let i=0;i<first;i++)h+="<span></span>";for(let d=1;d<=31;d++)h+=`<span class="${d===day?"hit":""}">${d}</span>`;$("calGrid").innerHTML=h}
 function tick(){const s=Math.max(0,Math.floor((start-Date.now())/1000));$("cdD").textContent=Math.floor(s/86400);$("cdH").textContent=Math.floor(s%86400/3600);$("cdM").textContent=Math.floor(s%3600/60);$("cdS").textContent=s%60}tick();setInterval(tick,1000);
 
-/* 8 song: Happy Birthday music box */
-let ac=null,master=null,playing=false,loopT=null,bus=null,voices=[];
-const N={C5:72,D5:74,E5:76,F5:77,G5:79},BEAT=.3;
-const song=[["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5",1],["C5",1.5],["D5",.5],["E5",4],["F5",1],["F5",1],["F5",1.5],["F5",.5],["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],["E5",1],["D5",1],["D5",1],["E5",1],["D5",2],["G5",2],["E5",1],["E5",1],["E5",2],["E5",1],["E5",1],["E5",2],["E5",1],["G5",1],["C5",1.5],["D5",.5],["E5",4],["F5",1],["F5",1],["F5",1.5],["F5",.5],["F5",1],["E5",1],["E5",1],["E5",.5],["E5",.5],["G5",1],["G5",1],["F5",1],["D5",1],["C5",4]];
-function bell(m,t){const f=440*2**((m-69)/12),o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),g2=ac.createGain();o.frequency.value=f;o2.frequency.value=f*3;g2.gain.value=.18;o.connect(g);o2.connect(g2);g2.connect(g);g.connect(bus);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+1.6);o.start(t);o2.start(t);o.stop(t+1.7);o2.stop(t+1.7);voices.push(o,o2)}
-function playSong(){const mine=bus;voices=voices.filter(v=>v._t>ac.currentTime);let t=ac.currentTime+.08;for(const [n,b] of song){bell(N[n],t);voices.slice(-2).forEach(v=>v._t=t+1.7);t+=b*BEAT}
-  loopT=setTimeout(()=>{if(playing&&bus===mine)playSong()},(song.reduce((s,x)=>s+x[1],0)*BEAT+2)*1000)}
-/* stop every queued note right away, so a new Play never overlaps an old one */
-function stopSong(){clearTimeout(loopT);loopT=null;if(!ac)return;const now=ac.currentTime;
-  voices.forEach(v=>{try{v.stop(now)}catch(_){}});voices=[];
-  if(bus){const old=bus;try{old.gain.setValueAtTime(old.gain.value,now);old.gain.linearRampToValueAtTime(0,now+.03)}catch(_){}setTimeout(()=>{try{old.disconnect()}catch(_){}},120)}bus=null}
-function setPlay(on){try{stopSong();if(on){ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(!master){master=ac.createGain();master.gain.value=.6;master.connect(ac.destination)}ac.resume();bus=ac.createGain();bus.connect(master);playSong()}}catch(e){toast("Music can't play on this device.");on=false}
+/* 8 song: YouTube player (CONFIG.youtube), plays from the start */
+let playing=false,yt=null,ytReady=false,want=false,started=false;const VID=(CONFIG.youtube||"MFtfIpt7DfY");
+window.onYouTubeIframeAPIReady=function(){yt=new YT.Player("ytBox",{width:200,height:200,videoId:VID,playerVars:{playsinline:1,controls:0,rel:0,modestbranding:1,origin:location.origin},
+  events:{onReady:()=>{ytReady=true;if(want)startYT()},onStateChange:e=>{if(e.data===YT.PlayerState.ENDED&&playing){yt.seekTo(0);yt.playVideo()}if(e.data===YT.PlayerState.PLAYING){started=true;$("ytHelp").style.display="none"}},onError:()=>showYT()}})};
+{const t=document.createElement("script");t.src="https://www.youtube.com/iframe_api";document.head.appendChild(t)}
+function startYT(){try{yt.seekTo(0,true);yt.unMute();yt.setVolume(100);yt.playVideo();setTimeout(()=>{if(playing&&!started)showYT()},2500)}catch(e){showYT()}}
+function showYT(){$("ytWrap").classList.add("show");$("ytHelp").style.display="block"}
+function setPlay(on){want=on;
+  if(yt&&ytReady){try{if(on)startYT();else yt.pauseVideo()}catch(e){}}
+  if(!on)started=false;
   playing=on;$("disc").classList.toggle("spin",on);$("arm").classList.toggle("on",on);$("playIco").setAttribute("d",on?"M7 5h4v14H7zM13 5h4v14h-4z":"M8 5v14l11-7z");$("playBtn").setAttribute("aria-label",on?"Pause our song":"Play our song from the beginning");$("mini").classList.add("show");$("miniIco").setAttribute("d",on?"M7 5h4v14H7zM13 5h4v14h-4z":"M8 5v14l11-7z");$("mini").setAttribute("aria-label",on?"Pause music":"Play music")}
-$("playBtn").onclick=()=>{if(playing)setPlay(false);else setPlay(true)};$("mini").onclick=()=>setPlay(!playing);
+$("ytX").onclick=()=>$("ytWrap").classList.remove("show");$("playBtn").onclick=()=>{if(playing)setPlay(false);else setPlay(true)};$("mini").onclick=()=>setPlay(!playing);
 
 /* 9 light the tree */
 let fakeLit=0;const total=cake?cake.total:7;$("minic").innerHTML="<i></i>".repeat(total);
