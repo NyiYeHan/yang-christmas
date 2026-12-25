@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>A Christmas surprise for you</title>
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yang-christmas.onrender.com/qr/">
+<meta property="og:title" content="A Christmas surprise for you">
+<meta property="og:description" content="Scan or tap the heart ♥ — from Yang">
+<meta property="og:image" content="https://yang-christmas.onrender.com/og-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&family=Nunito:wght@700;800&family=Charm:wght@700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#0b261d;color:#fbf3e4;font-family:Nunito,system-ui,sans-serif}
+body{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 24px) 20px calc(env(safe-area-inset-bottom,0px) + 24px);text-align:center;
+ background:radial-gradient(60% 40% at 15% 10%,#1d5a3f,transparent 70%),radial-gradient(60% 45% at 90% 90%,#5a1424,transparent 70%),#0b261d}
+#snow{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.eb{margin:0;color:#e8b85a;font-weight:800;font-size:12px;letter-spacing:.16em;text-transform:uppercase;position:relative}
+h1{margin:0;font:600 clamp(28px,8vw,40px)/1.15 Fraunces,Georgia,serif;position:relative}
+h1 span{display:inline-block;font-family:Charm,serif;color:#e8b85a;font-size:1.15em;padding-top:.35em;line-height:1.2}
+a.heart{display:block;width:min(88vw,430px);position:relative;margin:6px 0;-webkit-tap-highlight-color:transparent;animation:beat 2.4s ease-in-out infinite;filter:drop-shadow(0 18px 40px rgba(0,0,0,.45))}
+a.heart img{display:block;width:100%;height:auto}
+a.heart:focus-visible{outline:3px solid #e8b85a;outline-offset:6px;border-radius:20px}
+@keyframes beat{0%,60%,100%{transform:scale(1)}20%{transform:scale(1.035)}40%{transform:scale(.99)}}
+.cta{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 26px;border-radius:999px;background:linear-gradient(180deg,#e0313f,#b3122a);color:#fff;font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 10px 26px rgba(208,35,58,.45),inset 0 0 0 2px rgba(232,184,90,.7)}
+.hint{margin:0;font:italic 500 18px Fraunces,serif;position:relative}
+.from{margin:0;font:700 26px "Dancing Script",cursive;color:#e8b85a;position:relative}
+@media(prefers-reduced-motion:reduce){a.heart{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<p class="eb">A Christmas gift for you</p>
+<h1>Merry Christmas,<br><span>ที่รัก</span></h1>
+<a class="heart" href="https://yang-christmas.onrender.com" target="_blank" rel="noopener" aria-label="Open your Christmas surprise"><img src="heart_qr.png" alt="Heart-shaped QR code for your Christmas surprise"></a>
+<p class="hint">Scan or tap the heart to open</p>
+<a class="cta" href="https://yang-christmas.onrender.com" target="_blank" rel="noopener">🎁 Open my gift</a>
+<p class="from">with all my love, Yang</p>
+<script>
+(function(){const c=document.getElementById("snow"),g=c.getContext("2d");if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;let W,H,F=[];
+function sz(){const r=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*r;c.height=H*r;g.setTransform(r,0,0,r,0,0)}sz();addEventListener("resize",sz);
+for(let i=0;i<70;i++)F.push({x:Math.random()*W,y:Math.random()*H,r:.8+Math.random()*2.4,v:.3+Math.random()*.8,p:Math.random()*6});
+(function f(){g.clearRect(0,0,W,H);for(const s of F){s.y+=s.v;s.p+=.01;s.x+=Math.sin(s.p)*.4;if(s.y>H+5){s.y=-5;s.x=Math.random()*W}g.globalAlpha=.35+s.r/5;g.fillStyle="#fff";g.beginPath();g.arc(s.x,s.y,s.r,0,7);g.fill()}requestAnimationFrame(f)})()})();
+</script>
+</body>
+</html>
