@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Christmas Gift Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito:wght@400;600;700;800&family=Padauk:wght@400;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, practical, friendly — a little control room for the gift page
+   IDEA: a stack of labelled cards like a planner, one per part of the gift
+   PICTURE: the photo cards themselves — each with its current picture and a Change button
+   COLOUR and TYPE: the gift page's cream and raspberry; Fraunces titles, Nunito body, Padauk for Burmese
+   LAYOUT: one column, sticky Save & deploy bar at the bottom */
+:root{--cream:#fbeee4;--ink:#2b1630;--red:#c8163c;--mute:#7a6470;--line:#ecdde2;--ok:#1f8a5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream);color:var(--ink);font:16px/1.5 Nunito,Padauk,system-ui,sans-serif;padding-bottom:120px}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px}
+h1{font:600 30px/1.1 Fraunces,Georgia,serif;margin:6px 0 4px}
+h2{font:600 20px Fraunces,Georgia,serif;margin:0 0 4px}
+.sub{color:var(--mute);margin:0 0 18px;font-size:14px}
+.card{background:#fff;border-radius:18px;padding:18px;margin:0 0 14px;box-shadow:0 6px 20px rgba(43,22,48,.06)}
+label{display:block;font-weight:700;font-size:13px;margin:12px 0 6px}
+.hint{font-weight:400;color:var(--mute);font-size:12px}
+input[type=text],input[type=url],input[type=password],input[type=datetime-local],select,textarea{width:100%;font:16px Nunito,Padauk,sans-serif;color:var(--ink);background:#fffaf7;border:1px solid var(--line);border-radius:12px;padding:11px 12px;min-height:46px}
+textarea{min-height:110px;line-height:1.8;resize:vertical}
+:focus-visible{outline:3px solid rgba(200,22,60,.35);outline-offset:2px}
+.btn{min-height:46px;padding:0 18px;border-radius:999px;border:0;background:var(--red);color:#fff;font:800 15px Nunito,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px;justify-content:center;text-decoration:none}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pages{display:grid;gap:12px}
+.pg{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:12px}
+.thumb{width:96px;height:120px;border-radius:10px;background:#f4e6ea center/cover no-repeat;position:relative;overflow:hidden}
+.thumb .new{position:absolute;left:4px;top:4px;background:var(--red);color:#fff;font-size:10px;font-weight:800;border-radius:6px;padding:1px 6px}
+.pick{display:block;margin-top:6px;font-size:12px;font-weight:800;color:var(--red);cursor:pointer;text-align:center}
+.pick input{display:none}
+.pg .tools{display:flex;gap:6px;margin-top:8px}
+.mini{min-height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#fff;font:700 13px Nunito,sans-serif;cursor:pointer}
+.booth{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.booth .thumb{width:100%;height:auto;aspect-ratio:1}
+#bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:5}
+#bar .in{max-width:640px;margin:0 auto;display:flex;gap:12px;align-items:center}
+#status{flex:1;font-size:13px;color:var(--mute)}
+#status.ok{color:var(--ok);font-weight:700}#status.err{color:var(--red);font-weight:700}
+#log{font-size:13px;color:var(--mute);margin:8px 0 0;padding-left:18px}
+.lock{display:none}.locked .lock{display:block}.locked .unlocked{display:none}
+.pill{display:inline-block;background:#e9f6ef;color:var(--ok);font-weight:800;font-size:12px;border-radius:999px;padding:3px 10px}
+ol.steps{margin:6px 0 0;padding-left:20px;font-size:14px}ol.steps li{margin:4px 0}
+</style>
+</head>
+<body class="locked">
+<div class="wrap">
+  <p style="margin:0;color:var(--red);font-weight:800;font-size:12px;letter-spacing:.12em">CHRISTMAS GIFT</p>
+  <h1>Admin</h1>
+  <p class="sub">Change the wishes, photos and date details, then tap <b>Save &amp; deploy</b>. The live page updates in about a minute.</p>
+
+  <!-- CONNECT -->
+  <section class="card lock" aria-labelledby="hConnect">
+    <h2 id="hConnect">Sign in with your GitHub key</h2>
+    <p class="sub" style="margin:0">Only someone with this key can change the page.</p>
+    <label for="repo">GitHub repository <span class="hint">(owner/name, e.g. NyiYeHan/gift-for-mgmg)</span></label>
+    <input type="text" id="repo" autocomplete="off" spellcheck="false" placeholder="owner/repository">
+    <label for="tok">GitHub access key <span class="hint">(starts with github_pat_)</span></label>
+    <input type="password" id="tok" autocomplete="off" spellcheck="false" placeholder="github_pat_…">
+    <label for="hook">Render deploy hook <span class="hint">(optional — makes Save publish instantly; Render → your site → Settings → Deploy Hook)</span></label>
+    <input type="password" id="hook" autocomplete="off" spellcheck="false" placeholder="https://api.render.com/deploy/srv-…">
+    <label class="row" style="font-weight:600;gap:8px"><input type="checkbox" id="remember" checked style="width:20px;height:20px"> Remember on this device</label>
+    <div class="row" style="margin-top:12px"><button class="btn" id="connect">Sign in</button><span id="cErr" class="hint" style="color:var(--red)"></span></div>
+    <details style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">How do I get a key? (one time, 2 minutes)</summary>
+      <ol class="steps">
+        <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → New fine-grained token</a>.</li>
+        <li>Name it <b>Christmas admin</b> and pick an expiry date.</li>
+        <li>Repository access → <b>Only select repositories</b> → pick <b>this site's repository</b>.</li>
+        <li>Permissions → Repository permissions → <b>Contents: Read and write</b>.</li>
+        <li>Tap <b>Generate token</b>, copy it and paste it here.</li>
+      </ol></details>
+  </section>
+
+  <div class="unlocked">
+    <section class="card"><div class="row" style="justify-content:space-between"><span class="pill">Signed in</span><div class="row"><a class="mini" style="display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)" href="./" target="_blank" rel="noopener">Open live page ↗</a><button class="mini" id="logout">Sign out</button></div></div></section>
+
+    <section class="card" aria-labelledby="hBasics">
+      <h2 id="hBasics">Basics</h2>
+      <label for="fName">Her name <span class="hint">(shown on the first and last screen)</span></label><input type="text" id="fName">
+      <label for="fFrom">From <span class="hint">(signature, e.g. "your friends")</span></label><input type="text" id="fFrom">
+      <label for="fCover">Cover line</label><input type="text" id="fCover">
+      <label for="fWords">"For being so…" words <span class="hint">(separate with commas)</span></label><input type="text" id="fWords">
+    </section>
+
+    <section class="card" aria-labelledby="hLetter">
+      <h2 id="hLetter">The letter</h2>
+      <label for="fGreet">Greeting</label><input type="text" id="fGreet">
+      <label for="fLines">Letter text <span class="hint">(one paragraph per line)</span></label><textarea id="fLines" rows="7"></textarea>
+      <label for="fSign">Sign-off</label><input type="text" id="fSign">
+    </section>
+
+    <section class="card" aria-labelledby="hLoves">
+      <h2 id="hLoves">Claw machine love notes</h2>
+      <label for="fLoves">One note per line <span class="hint">(5 works best)</span></label><textarea id="fLoves" rows="6"></textarea>
+    </section>
+
+    <section class="card" aria-labelledby="hStory">
+      <h2 id="hStory">Our story (book pages)</h2>
+      <p class="sub" style="margin:0 0 10px">Each page has a photo, a title and a caption.</p>
+      <div class="pages" id="pages"></div>
+      <button class="mini" id="addPage" style="margin-top:12px">+ Add a page</button>
+      <label for="fEndT">Last page title</label><input type="text" id="fEndT">
+      <label for="fEndP">Last page caption</label><input type="text" id="fEndP">
+    </section>
+
+    <section class="card" aria-labelledby="hBooth">
+      <h2 id="hBooth">Photo booth (3 photos)</h2>
+      <div class="booth" id="booth"></div>
+    </section>
+
+    <section class="card" aria-labelledby="hParty">
+      <h2 id="hParty">Our Christmas date</h2>
+      <label for="fWhen">Date and time</label><input type="datetime-local" id="fWhen">
+      <label for="fTz">Time zone</label>
+      <select id="fTz"><option value="Asia/Bangkok|+07:00">Bangkok (UTC+7)</option><option value="Asia/Yangon|+06:30">Yangon (UTC+6:30)</option><option value="Asia/Singapore|+08:00">Singapore (UTC+8)</option></select>
+      <label for="fMap">Google Maps link</label><input type="url" id="fMap" placeholder="https://maps.app.goo.gl/…">
+      <label for="fFinal">Last screen message</label><input type="text" id="fFinal">
+    </section>
+    <section class="card" aria-labelledby="hShare">
+      <h2 id="hShare">Facebook share card</h2>
+      <p class="sub" style="margin:0">The picture and text people see when you post the link.</p>
+      <div class="thumb" id="ogThumb" style="width:100%;height:auto;aspect-ratio:1200/630;margin-top:10px"></div>
+      <div class="row" style="margin-top:10px"><button class="mini" id="ogMake">✨ Make card automatically</button><label class="mini" style="display:inline-flex;align-items:center;cursor:pointer">Upload my own<input type="file" accept="image/*" id="ogFile" style="display:none"></label></div>
+      <label for="ogPhoto">Photo for the automatic card</label><select id="ogPhoto"></select>
+      <label for="ogT">Card title</label><input type="text" id="ogT">
+      <label for="ogD">Card description</label><input type="text" id="ogD">
+    </section>
+    <ul id="log"></ul>
+  </div>
+</div>
+
+<div id="bar" class="unlocked"><div class="in"><span id="status">No changes yet.</span><button class="btn" id="save">Save &amp; deploy</button></div></div>
+
+<script>
+{
+let OWNER="", REPO="", BRANCH="main"; const API="https://api.github.com";
+const $=id=>document.getElementById(id);
+let token="", cfg=null, pending={}; // pending: path -> base64 jpeg
+const st=(t,cls="")=>{$("status").textContent=t;$("status").className=cls};
+const log=t=>{const li=document.createElement("li");li.textContent=t;$("log").appendChild(li)};
+const gh=async(path,opt={})=>{const r=await fetch(API+path,{...opt,headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28",...(opt.headers||{})}});
+  if(!r.ok){let m=r.status+"";try{m+=" "+(await r.json()).message}catch(_){}throw new Error(m)}return r.status===204?null:r.json()};
+const b64utf8=s=>{const b=new TextEncoder().encode(s);let x="";for(let i=0;i<b.length;i+=8192)x+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(x)};
+const fromb64=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g,"")),c=>c.charCodeAt(0)));
+
+/* ---------- sign in ---------- */
+fetch("./config.json?v="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(c=>{ if(c.repo&&c.repo.owner&&!$("repo").value) $("repo").value=c.repo.owner+"/"+c.repo.name; if(c.repo&&c.repo.branch) BRANCH=c.repo.branch; }).catch(()=>{});
+try{ const rp=localStorage.getItem("bday_repo"); if(rp) $("repo").value=rp; }catch(_){}
+try{ const t=localStorage.getItem("bday_tok"); if(t){ $("tok").value=t; } $("hook").value=localStorage.getItem("bday_hook")||""; }catch(_){}
+let hook="";
+async function connect(){
+  token=$("tok").value.trim(); $("cErr").textContent="";
+  const rp=$("repo").value.trim().replace(/^https:\/\/github\.com\//,"").replace(/\.git$/,"").replace(/\/$/,"").split("/");
+  if(rp.length!==2||!rp[0]||!rp[1]){$("cErr").textContent="Write the repository as owner/name.";return} OWNER=rp[0]; REPO=rp[1];
+  if(!token){$("cErr").textContent="Paste your key first.";return}
+  $("connect").disabled=true; $("connect").textContent="Checking…";
+  try{
+    const repo=await gh(`/repos/${OWNER}/${REPO}`);
+    if(!repo.permissions||!repo.permissions.push) throw new Error("This key can read but not change the repository. Give it Contents: Read and write.");
+    const f=await gh(`/repos/${OWNER}/${REPO}/contents/config.json?ref=${BRANCH}`);
+    cfg=JSON.parse(fromb64(f.content));
+    hook=$("hook").value.trim(); if(hook&&!/^https:\/\/api\.render\.com\/deploy\//.test(hook)) throw new Error("The deploy hook should start with https://api.render.com/deploy/");
+    try{ localStorage.setItem("bday_repo",OWNER+"/"+REPO); if($("remember").checked){ localStorage.setItem("bday_tok",token); localStorage.setItem("bday_hook",hook); } else { localStorage.removeItem("bday_tok"); localStorage.removeItem("bday_hook"); } }catch(_){}
+    document.body.classList.remove("locked"); fill();
+  }catch(e){ $("cErr").textContent=/^401/.test(e.message)?"That key isn't valid (or it expired).":/^404/.test(e.message)?"This key can't see that repository (check the name and the key's repository access).":e.message; }
+  $("connect").disabled=false; $("connect").textContent="Sign in";
+}
+$("connect").onclick=connect; $("tok").addEventListener("keydown",e=>{if(e.key==="Enter")connect()});
+$("logout").onclick=()=>{try{localStorage.removeItem("bday_tok");localStorage.removeItem("bday_hook")}catch(_){} location.reload()};
+
+/* ---------- form <-> config ---------- */
+const imgURL=p=>pending[p]?"data:image/jpeg;base64,"+pending[p]:"./"+encodeURI(p)+"?v="+(cfg.version||"");
+function thumb(el,path){el.style.backgroundImage=`url("${imgURL(path)}")`;el.innerHTML=pending[path]?'<span class="new">NEW</span>':""}
+function picker(onFile){const l=document.createElement("label");l.className="pick";l.textContent="Change photo";const i=document.createElement("input");i.type="file";i.accept="image/*";i.onchange=()=>{if(i.files[0])onFile(i.files[0])};l.appendChild(i);return l}
+async function toJpeg(file){ // resize on the phone before upload: max 1400px, JPEG
+  const url=URL.createObjectURL(file); const img=new Image(); img.src=url; await img.decode();
+  const k=Math.min(1,1400/Math.max(img.naturalWidth,img.naturalHeight)), c=document.createElement("canvas");
+  c.width=Math.round(img.naturalWidth*k); c.height=Math.round(img.naturalHeight*k); c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+  return c.toDataURL("image/jpeg",.85).split(",")[1];
+}
+const newName=pre=>`img/${pre}-${Date.now().toString(36)}.jpg`;
+function renderPages(){
+  const box=$("pages"); box.replaceChildren();
+  cfg.pages.forEach((pg,i)=>{
+    const d=document.createElement("div"); d.className="pg";
+    const left=document.createElement("div"); const th=document.createElement("div"); th.className="thumb"; thumb(th,pg.img); left.appendChild(th);
+    left.appendChild(picker(async f=>{st("Preparing photo…");const p=newName("page"+(i+1));pending[p]=await toJpeg(f);pg.img=p;renderPages();dirty()}));
+    const right=document.createElement("div");
+    right.innerHTML=`<label style="margin-top:0">Page ${i+1} title</label><input type="text" class="t"><label>Caption</label><input type="text" class="p">`;
+    const t=right.querySelector(".t"),p=right.querySelector(".p"); t.value=pg.t||""; p.value=pg.p||"";
+    t.oninput=()=>{pg.t=t.value;dirty()}; p.oninput=()=>{pg.p=p.value;dirty()};
+    const tools=document.createElement("div"); tools.className="tools";
+    const mk=(txt,fn,dis)=>{const b=document.createElement("button");b.className="mini";b.textContent=txt;b.disabled=dis;b.onclick=fn;tools.appendChild(b)};
+    mk("↑",()=>{[cfg.pages[i-1],cfg.pages[i]]=[cfg.pages[i],cfg.pages[i-1]];renderPages();dirty()},i===0);
+    mk("↓",()=>{[cfg.pages[i+1],cfg.pages[i]]=[cfg.pages[i],cfg.pages[i+1]];renderPages();dirty()},i===cfg.pages.length-1);
+    mk("Remove",()=>{if(confirmRemove(i)){cfg.pages.splice(i,1);renderPages();dirty()}},cfg.pages.length<=1);
+    right.appendChild(tools); d.append(left,right); box.appendChild(d);
+  });
+}
+const confirmRemove=i=>{const b=$("pages").children[i].querySelector(".tools button:last-child");if(b.dataset.sure){return true}b.dataset.sure=1;b.textContent="Tap again to remove";setTimeout(()=>{b.textContent="Remove";delete b.dataset.sure},2500);return false};
+$("addPage").onclick=()=>{cfg.pages.push({t:"",p:"",img:cfg.booth[0]});renderPages();dirty()};
+function renderBooth(){
+  const box=$("booth"); box.replaceChildren();
+  for(let i=0;i<3;i++){ const d=document.createElement("div"); const th=document.createElement("div"); th.className="thumb"; thumb(th,cfg.booth[i]); d.appendChild(th);
+    d.appendChild(picker(async f=>{st("Preparing photo…");const p=newName("booth"+(i+1));pending[p]=await toJpeg(f);cfg.booth[i]=p;renderBooth();dirty()})); box.appendChild(d); }
+}
+const bind=(id,get,set)=>{const e=$(id);e.value=get();e.oninput=()=>{set(e.value);dirty()}};
+function fill(){
+  cfg.letter=cfg.letter||{lines:[]}; cfg.ending=cfg.ending||{};
+  bind("fName",()=>cfg.name||"",v=>cfg.name=v);
+  bind("fFrom",()=>cfg.from||"",v=>cfg.from=v);
+  bind("fCover",()=>cfg.coverLine||"",v=>cfg.coverLine=v);
+  bind("fWords",()=>(cfg.words||[]).join(", "),v=>cfg.words=v.split(",").map(x=>x.trim()).filter(Boolean));
+  bind("fGreet",()=>cfg.letter.greeting||"",v=>cfg.letter.greeting=v);
+  bind("fLines",()=>(cfg.letter.lines||[]).join("\n"),v=>cfg.letter.lines=v.split("\n").map(x=>x.trim()).filter(Boolean));
+  bind("fSign",()=>cfg.letter.signoff||"",v=>cfg.letter.signoff=v);
+  bind("fLoves",()=>(cfg.loves||[]).join("\n"),v=>cfg.loves=v.split("\n").map(x=>x.trim()).filter(Boolean));
+  bind("fEndT",()=>cfg.ending.t||"",v=>cfg.ending.t=v);
+  bind("fEndP",()=>cfg.ending.p||"",v=>cfg.ending.p=v);
+  bind("fMap",()=>cfg.mapsUrl||"",v=>cfg.mapsUrl=v.trim());
+  bind("fFinal",()=>cfg.finalLine||"",v=>cfg.finalLine=v);
+  const m=/^(\d{4}-\d\d-\d\dT\d\d:\d\d)(?::\d\d)?([+-]\d\d:\d\d)$/.exec(cfg.partyStart||"");
+  $("fWhen").value=m?m[1]:""; const tz=[...$("fTz").options].find(o=>o.value.startsWith((cfg.timeZone||"")+"|")); if(tz) $("fTz").value=tz.value;
+  cfg.repo={owner:OWNER,name:REPO,branch:BRANCH};
+  const setWhen=()=>{const [z,off]=$("fTz").value.split("|"); if($("fWhen").value){cfg.partyStart=$("fWhen").value+":00"+off;cfg.timeZone=z;dirty()}};
+  $("fWhen").oninput=setWhen; $("fTz").onchange=setWhen;
+  cfg.og=cfg.og||{title:"",description:"",image:"og-card.jpg"};
+  bind("ogT",()=>cfg.og.title||"",v=>cfg.og.title=v);
+  bind("ogD",()=>cfg.og.description||"",v=>cfg.og.description=v);
+  fillOgPhotos(); showOg();
+  renderPages(); renderBooth(); st("No changes yet.");
+}
+let isDirty=false; function dirty(){isDirty=true;st("Unsaved changes");fillOgPhotos()}
+function showOg(){thumb($("ogThumb"),cfg.og.image)}
+function fillOgPhotos(){const sel=$("ogPhoto"),cur=sel.value;sel.replaceChildren();[...cfg.pages.map((p,i)=>[p.img,"Story page "+(i+1)]),...cfg.booth.map((b,i)=>[b,"Booth photo "+(i+1)])].forEach(([v,t])=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.appendChild(o)});if(cur)sel.value=cur}
+$("ogFile").onchange=async()=>{const f=$("ogFile").files[0];if(!f)return;st("Preparing card…");const p=newName("og-card");pending[p]=await toJpeg(f);cfg.og.image=p;showOg();dirty()};
+/* draw a 1200x630 birthday card: polaroid photo + name + wish + tap button */
+$("ogMake").onclick=async()=>{
+  $("ogMake").disabled=true;st("Making the card…");
+  try{
+    await Promise.all(['700 100px "Dancing Script"','600 60px Fraunces','800 30px Nunito','700 30px Padauk'].map(f=>document.fonts.load(f)));
+    const img=new Image();img.src=imgURL($("ogPhoto").value||cfg.pages[0].img);await img.decode();
+    const c=document.createElement("canvas");c.width=1200;c.height=630;const g=c.getContext("2d");
+    const rg=(x,y,r,col)=>{const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,"rgba(251,238,228,0)");g.fillStyle=gr;g.fillRect(0,0,1200,630)};
+    g.fillStyle="#fbeee4";g.fillRect(0,0,1200,630);rg(140,120,520,"#f4c7cf");rg(1140,570,560,"#cfe6d6");rg(840,60,360,"#f6dfa8");
+    const cols=["#d0233a","#1f6b3f","#e8b85a","#2f8a55","#b8862e","#c8163c"];for(let i=0;i<40;i++){const x=Math.random()*1200,y=Math.random()*630;if(x>540&&y>50&&y<600)continue;g.save();g.translate(x,y);g.rotate(Math.random()*3);g.fillStyle=cols[i%6];g.fillRect(-6,-3,12,6);g.restore()}
+    const balloon=(x,y,r,col)=>{g.fillStyle=col;g.beginPath();g.ellipse(x,y,r,r*1.15,0,0,7);g.fill();g.strokeStyle="#c99aa8";g.lineWidth=2;g.beginPath();g.moveTo(x,y+r*1.15);g.bezierCurveTo(x-10,y+r*2,x+10,y+r*2.6,x,y+r*3.4);g.stroke()};
+    balloon(70,50,40,"#f08fa8");balloon(150,90,34,"#b092e0");
+    g.save();g.translate(250,330);g.rotate(-.08);g.shadowColor="rgba(60,20,40,.28)";g.shadowBlur=36;g.shadowOffsetY=16;g.fillStyle="#fff";g.fillRect(-180,-235,360,480);g.shadowColor="transparent";
+    const w=330,h=390,k=Math.max(w/img.naturalWidth,h/img.naturalHeight),sw=w/k,sh=h/k,sx=(img.naturalWidth-sw)/2,sy=Math.max(0,(img.naturalHeight-sh)*.3);
+    g.drawImage(img,sx,sy,sw,sh,-165,-220,w,h);g.fillStyle="rgba(246,195,208,.85)";g.save();g.translate(0,-238);g.rotate(-.06);g.fillRect(-60,-14,120,28);g.restore();
+    g.fillStyle="#c8163c";g.font='700 30px "Dancing Script"';g.textAlign="center";g.fillText("my Christmas star",0,215);g.restore();
+    g.textAlign="left";g.fillStyle="#c8163c";g.font='800 18px Nunito';g.fillText("A  G I F T  F O R  Y O U",560,92);
+    let hs=100;g.font=`700 ${hs}px "Dancing Script"`;while(g.measureText("Merry Christmas").width>610&&hs>60){hs-=2;g.font=`700 ${hs}px "Dancing Script"`}g.fillText("Merry Christmas",552,196);
+    g.fillStyle="#2b1630";let fs=64;g.font=`600 ${fs}px Fraunces`;while(g.measureText(cfg.name).width>600&&fs>36){fs-=2;g.font=`600 ${fs}px Fraunces`}g.fillText(cfg.name,560,280);
+    g.fillStyle="#4a2a3a";let ws=30;g.font=`italic 600 ${ws}px Fraunces`;const wish="Tap to open your surprise";g.fillText(wish,560,350);
+    g.fillStyle="#c8163c";g.shadowColor="rgba(200,22,60,.35)";g.shadowBlur=24;g.shadowOffsetY=10;g.beginPath();g.roundRect(560,450,500,90,45);g.fill();g.shadowColor="transparent";
+    g.fillStyle="#fff";g.beginPath();g.arc(605,495,29,0,7);g.fill();g.fillStyle="#c8163c";g.beginPath();g.moveTo(597,481);g.lineTo(597,509);g.lineTo(619,495);g.fill();
+    g.fillStyle="#fff";g.font='800 30px Nunito';g.fillText("Tap to open your surprise",650,506);
+    const p=newName("og-card");pending[p]=c.toDataURL("image/jpeg",.9).split(",")[1];cfg.og.image=p;showOg();dirty();st("Card ready — tap Save & deploy");
+  }catch(e){st("Couldn't make the card: "+e.message,"err")}
+  $("ogMake").disabled=false};
+addEventListener("beforeunload",e=>{if(isDirty){e.preventDefault();e.returnValue=""}});
+
+/* ---------- save & deploy: one commit with config.json + new photos ---------- */
+function problems(){const p=[];if(!cfg.name.trim())p.push("Add her name.");if(!(cfg.loves||[]).length)p.push("Add at least one love note.");if(!cfg.pages.length)p.push("Keep at least one story page.");
+  if(cfg.mapsUrl&&!/^https:\/\//.test(cfg.mapsUrl))p.push("The Google Maps link must start with https://");if(cfg.booth.length!==3)p.push("The photo booth needs 3 photos.");return p}
+$("save").onclick=async()=>{
+  if(!cfg)return; const bad=problems(); if(bad.length){st(bad[0],"err");return}
+  $("save").disabled=true; $("log").replaceChildren(); st("Saving…");
+  try{
+    cfg.version=new Date().toISOString();
+    const ref=await gh(`/repos/${OWNER}/${REPO}/git/ref/heads/${BRANCH}`), head=ref.object.sha;
+    const commit=await gh(`/repos/${OWNER}/${REPO}/git/commits/${head}`);
+    const used=new Set([...cfg.pages.map(p=>p.img),...cfg.booth,cfg.og&&cfg.og.image]);
+    const files=Object.entries(pending).filter(([p])=>used.has(p));
+    const tree=[];
+    for(const [i,[path,data]] of files.entries()){ st(`Uploading photo ${i+1} of ${files.length}…`);
+      const b=await gh(`/repos/${OWNER}/${REPO}/git/blobs`,{method:"POST",body:JSON.stringify({content:data,encoding:"base64"})}); tree.push({path,mode:"100644",type:"blob",sha:b.sha}); log("Uploaded "+path); }
+    { // keep the page's Facebook card tags in step with the admin
+      const site=location.origin+location.pathname.replace(/admin\.html$/,""), abs=site+cfg.og.image, ea=v=>String(v).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+      const idx=await gh(`/repos/${OWNER}/${REPO}/contents/index.html?ref=${BRANCH}`); let html=fromb64(idx.content), before=html;
+      const set=(attr,key,val)=>{const re=new RegExp(`(<meta ${attr}="${key}" content=")[^"]*(">)`);html=html.replace(re,(m,a,b)=>a+ea(val)+b)};
+      set("property","og:title",cfg.og.title||("A Christmas surprise for "+cfg.name));set("property","og:description",cfg.og.description||"");set("name","description",cfg.og.description||"");
+      set("property","og:image",abs);set("name","twitter:image",abs);set("property","og:url",site);set("property","og:image:alt","Merry Christmas "+cfg.name+" — tap to open your surprise");
+      html=html.replace(/<title>[^<]*<\/title>/,"<title>"+ea("A Gift for "+cfg.name)+"</title>");
+      if(html!==before){const ib=await gh(`/repos/${OWNER}/${REPO}/git/blobs`,{method:"POST",body:JSON.stringify({content:b64utf8(html),encoding:"base64"})});tree.push({path:"index.html",mode:"100644",type:"blob",sha:ib.sha});log("Updated the Facebook card text")}
+    }
+    const cb=await gh(`/repos/${OWNER}/${REPO}/git/blobs`,{method:"POST",body:JSON.stringify({content:b64utf8(JSON.stringify(cfg,null,1)),encoding:"base64"})});
+    tree.push({path:"config.json",mode:"100644",type:"blob",sha:cb.sha});
+    const t=await gh(`/repos/${OWNER}/${REPO}/git/trees`,{method:"POST",body:JSON.stringify({base_tree:commit.tree.sha,tree})});
+    const c=await gh(`/repos/${OWNER}/${REPO}/git/commits`,{method:"POST",body:JSON.stringify({message:"Update Christmas page from admin",tree:t.sha,parents:[head]})});
+    await gh(`/repos/${OWNER}/${REPO}/git/refs/heads/${BRANCH}`,{method:"PATCH",body:JSON.stringify({sha:c.sha})});
+    log("Saved to GitHub ✓"); showOg();
+    if(hook){ try{ await fetch(hook,{method:"POST",mode:"no-cors"}); log("Asked Render to deploy ✓"); }catch(_){ log("Couldn't reach the deploy hook — Render will deploy on its own if GitHub is connected."); } }
+    pending={}; isDirty=false; renderPages(); renderBooth();
+    st("Saved ✓ Render is deploying… (about 1 minute)");
+    const want=cfg.version, t0=Date.now();
+    const poll=async()=>{ try{ const r=await fetch("./config.json?v="+Date.now(),{cache:"no-store"}); if(r.ok&&(await r.json()).version===want){ st("Live ✓ Your changes are on the birthday page.","ok"); log("Deployed and live ✓"); $("save").disabled=false; return; } }catch(_){}
+      if(Date.now()-t0>240000){ st(hook?"Saved ✓ Still deploying — check the live page in a minute.":"Saved ✓ but not live yet. Add the Render deploy hook (sign out → sign in) or deploy from the Render dashboard.","ok"); $("save").disabled=false; return; } setTimeout(poll,5000); };
+    poll();
+  }catch(e){ if(/^403/.test(e.message)) e.message="Your GitHub key can read but not save. On GitHub, edit the key and set Contents to \"Read and write\", then tap Save again."; else if(/^401/.test(e.message)) e.message="Your GitHub key isn't valid any more. Sign out and sign in with a new key.";
+    st("Couldn't save: "+e.message,"err"); log("Error: "+e.message); $("save").disabled=false; if(/^409|^422/.test(e.message)) log("Someone saved at the same time — tap Save again."); }
+};
+if($("tok").value) connect();
+}
+</script>
+</body>
+</html>

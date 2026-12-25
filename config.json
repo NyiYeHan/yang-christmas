@@ -1,0 +1,98 @@
+{
+ "name": "ที่รัก",
+ "from": "Yang",
+ "coverLine": "Santa forgot one gift — so I wrapped it myself.",
+ "words": [
+  "sunshine",
+  "favourite person",
+  "best gift",
+  "Christmas star",
+  "home",
+  "everything"
+ ],
+ "letter": {
+  "title": "จดหมายถึงออมที่รักของผม 💌",
+  "greeting": "Merry Christmas นะครับ ที่รัก",
+  "lines": [
+   "ในบรรดาของขวัญทั้งหมดที่ผมได้รับในปีนี้ ของขวัญที่มีค่าที่สุดคือการได้พบกับออม ถ้าผมขอพรจากซานต้าได้เพียงข้อเดียว ผมคงขอให้ได้เห็นรอยยิ้มน่ารักของออมในทุก ๆ วัน",
+   "ไม่ว่าวันนั้นจะเหนื่อยแค่ไหน การได้อยู่ข้างออมก็ทำให้ผมรู้สึกเหมือนได้กลับบ้าน ออมไม่ใช่แค่ผู้หญิงที่ผมรัก แต่ยังเป็นคนที่ผมอยากสร้างครอบครัวและอนาคตไปด้วยกัน",
+   "ผมรู้ว่าผมไม่ได้สมบูรณ์แบบ ขอโทษสำหรับทุกครั้งที่ทำให้ออมเสียใจ ผมหวังว่าออมจะให้อภัยผมนะครับ ผมจะพยายามปรับปรุงตัวเอง ใส่ใจความรู้สึกของออมให้มากขึ้น และพิสูจน์ด้วยการกระทำว่าออมมีความหมายกับผมมากแค่ไหน",
+   "ผมรักรอยยิ้มของออม รักแม้แต่เวลาที่ออมงอน และรักความน่ารักเวลาที่ออมมีความสุขกับเรื่องเล็ก ๆ น้อย ๆ ไม่ว่าจะเป็นวันที่ดีหรือวันที่เหนื่อยล้า ผมก็อยากอยู่เคียงข้างออมด้วยความรักและความซื่อสัตย์เสมอ",
+   "คริสต์มาสปีนี้คือคริสต์มาสแรกของเรา ผมอยากกอดออมไว้ในอ้อมแขนแบบนี้ในทุก ๆ คริสต์มาสต่อจากนี้ และหวังว่าสักวันหนึ่งจะได้เรียกออมว่าภรรยาของผม",
+   "รักออมเสมอนะครับ ที่รักของผม 🤍"
+  ],
+  "signoff": "ด้วยรักทั้งหมดที่มี"
+ },
+ "loves": [
+  "Your smile shines brighter than all the Christmas lights.",
+  "With you, even winter doesn't feel cold.",
+  "You're cute even when you're grumpy at me.",
+  "You're my best friend and my love at the same time.",
+  "Santa put you at the very top of the Nice list."
+ ],
+ "pages": [
+  {
+   "t": "01 · Our First Christmas",
+   "p": "Merry Christmas, my love. This is our first Christmas together, and I hope it is the first of countless Christmases spent holding you in my arms.",
+   "img": "story1.jpg",
+   "pos": "center 62%"
+  },
+  {
+   "t": "02 · You Are My Home",
+   "p": "Since the day we met, you’ve brought a warmth into my life that I never knew I was missing. You are my peace, my family, and the place my heart calls home. I will always cherish and love you.",
+   "img": "story2.jpg",
+   "pos": "center 40%"
+  },
+  {
+   "t": "03 · Forgive My Imperfections",
+   "p": "I know I have made mistakes, and I’m truly sorry for the moments I’ve hurt you. I hope you can forgive me. I’m learning to be more thoughtful, patient, and careful with your heart. You deserve to see that change in my actions, not just hear it in my words.",
+   "img": "story3.jpg",
+   "pos": "74% 45%"
+  },
+  {
+   "t": "04 · My Promise to You",
+   "p": "My love for you is sincere, and my loyalty is a choice I make every day. Through the happiest moments and the hardest days, I want you to know that you can count on me. I will stand beside you, listen to you, and care for you.",
+   "img": "story4.jpg",
+   "pos": "center 42%"
+  },
+  {
+   "t": "05 · Our Beautiful Future",
+   "p": "My dream is to build a family with you and one day call you my wife. Whatever the future brings, I hope we can grow together, love each other more deeply, and celebrate every Christmas side by side.",
+   "img": "story5.jpg",
+   "pos": "center 52%"
+  }
+ ],
+ "ending": {
+  "t": "To be continued…",
+  "p": "Every Christmas from now on — together. ♥"
+ },
+ "booth": [
+  [
+   "booth1.jpg",
+   "booth2.jpg",
+   "booth3.jpg"
+  ],
+  [
+   "booth4.jpg",
+   "booth5.jpg",
+   "booth6.jpg"
+  ]
+ ],
+ "finalLine": "I don't need any gift from Santa this year — I already have you.",
+ "partyStart": "2026-12-25T19:00:00+07:00",
+ "timeZone": "Asia/Bangkok",
+ "mapsUrl": "https://www.google.com/maps?q=67+Bodegas+Wine+and+Restaurant,+48-49+%E0%B8%A1.8+Ratchaphruek+Rd,+Bang+Krang,+Mueang+Nonthaburi+District,+Nonthaburi+11000&ftid=0x30e29a9a50644e71:0x5fc1583b8024e212",
+ "og": {
+  "title": "A Christmas surprise for you",
+  "description": "Tap to open ♥ — from Yang",
+  "image": "og-card.jpg"
+ },
+ "repo": {
+  "owner": "NyiYeHan",
+  "name": "yang-christmas",
+  "branch": "main"
+ },
+ "version": "xmas-8",
+ "place": "67 Bodegas Wine and Restaurant",
+ "placeAddr": "Ratchaphruek Rd, Bang Krang, Nonthaburi"
+}
